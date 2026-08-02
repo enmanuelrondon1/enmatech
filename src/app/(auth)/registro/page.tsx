@@ -1,48 +1,53 @@
 // src/app/(auth)/registro/page.tsx
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { signIn } from 'next-auth/react';
-import { useRouter } from 'next/navigation';
-import Link from 'next/link';
-import { Zap } from 'lucide-react';
+import { useState } from "react";
+import { signIn } from "next-auth/react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { Zap } from "lucide-react";
+import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
 
 export default function RegistroPage() {
   const router = useRouter();
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError('');
+    setError("");
     setLoading(true);
 
-    const res = await fetch('/api/registro', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+    const res = await fetch("/api/registro", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name, email, password }),
     });
 
     const data = await res.json();
 
     if (!res.ok) {
-      setError(data.error || 'Error al registrar');
+      setError(data.error || "Error al registrar");
       setLoading(false);
       return;
     }
 
-    const signInRes = await signIn('credentials', { email, password, redirect: false });
+    const signInRes = await signIn("credentials", {
+      email,
+      password,
+      redirect: false,
+    });
     setLoading(false);
 
     if (signInRes?.error) {
-      router.push('/login');
+      router.push("/login");
       return;
     }
 
-    router.push('/');
+    router.push("/");
     router.refresh();
   };
 
@@ -58,15 +63,20 @@ export default function RegistroPage() {
             Únete y descubre ofertas exclusivas.
           </h2>
           <p className="mt-3 max-w-sm text-blue-100">
-            Crea tu cuenta para guardar favoritos, hacer seguimiento de tus pedidos y más.
+            Crea tu cuenta para guardar favoritos, hacer seguimiento de tus
+            pedidos y más.
           </p>
         </div>
-        <p className="text-sm text-blue-200">© {new Date().getFullYear()} EnmaTech</p>
+        <p className="text-sm text-blue-200">
+          © {new Date().getFullYear()} EnmaTech
+        </p>
       </div>
 
       <div className="flex items-center justify-center px-6 py-16">
         <div className="w-full max-w-sm">
-          <h1 className="mb-2 text-2xl font-bold text-[var(--color-text)]">Crea tu cuenta</h1>
+          <h1 className="mb-2 text-2xl font-bold text-[var(--color-text)]">
+            Crea tu cuenta
+          </h1>
           <p className="mb-8 text-sm text-[var(--color-text-muted)]">
             Es rápido y gratis
           </p>
@@ -124,13 +134,24 @@ export default function RegistroPage() {
               disabled={loading}
               className="mt-2 rounded-lg bg-[var(--color-primary)] py-2.5 text-sm font-medium text-white transition hover:bg-[var(--color-primary-dark)] disabled:opacity-50"
             >
-              {loading ? 'Creando cuenta...' : 'Registrarme'}
+              {loading ? "Creando cuenta..." : "Registrarme"}
             </button>
           </form>
 
+          <div className="my-6 flex items-center gap-3">
+            <div className="h-px flex-1 bg-[var(--color-border)]" />
+            <span className="text-xs text-[var(--color-text-muted)]">o</span>
+            <div className="h-px flex-1 bg-[var(--color-border)]" />
+          </div>
+
+          <GoogleSignInButton />
+
           <p className="mt-6 text-center text-sm text-[var(--color-text-muted)]">
-            ¿Ya tienes cuenta?{' '}
-            <Link href="/login" className="font-medium text-[var(--color-primary)] hover:underline">
+            ¿Ya tienes cuenta?{" "}
+            <Link
+              href="/login"
+              className="font-medium text-[var(--color-primary)] hover:underline"
+            >
               Inicia sesión
             </Link>
           </p>

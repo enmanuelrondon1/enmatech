@@ -1,8 +1,9 @@
 // src/lib/auth.ts
 import NextAuth from 'next-auth';
 import Credentials from 'next-auth/providers/credentials';
+import Google from 'next-auth/providers/google';
 import bcrypt from 'bcryptjs';
-import { prisma } from './prisma';
+import { prisma } from '@/lib/prisma';
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
   session: { strategy: 'jwt' },
@@ -10,6 +11,10 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     signIn: '/login',
   },
   providers: [
+    Google({
+      clientId: process.env.GOOGLE_CLIENT_ID!,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+    }),
     Credentials({
       credentials: {
         email: {},
@@ -37,11 +42,43 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     }),
   ],
   callbacks: {
+    signIn: async ({ user, account }) => {
+      // Solo aplica lógica extra para login con Google
+      if (account?.provider === 'google') {
+        const existingUser = await prisma.user.findUnique({
+          where: { email: user.email! },
+        });
+
+        // Si el usuario no existe en la BD, lo creamos automáticamente
+        if (!existingUser) {
+          await prisma.user.create({
+            data: {
+              email: user.email!,
+              name: user.name,
+              // password queda null: este usuario solo puede entrar con Google
+            },
+          });
+        }
+      }
+      return true;
+    },
     jwt: async ({ token, user }) => {
+      // En login normal (Credentials), 'user' ya trae el id/role de la BD
       if (user) {
-        token.id = user.id;
+        token.id = (user as { id?: string }).id;
         token.role = (user as { role?: string }).role;
       }
+
+      // En login con Google, necesitamos buscar el usuario en la BD
+      // para obtener su id real y role (Google no nos los da)
+      if (token.email && !token.role) {
+        const dbUser = await prisma.user.findUnique({ where: { email: token.email } });
+        if (dbUser) {
+          token.id = dbUser.id;
+          token.role = dbUser.role;
+        }
+      }
+
       return token;
     },
     session: async ({ session, token }) => {

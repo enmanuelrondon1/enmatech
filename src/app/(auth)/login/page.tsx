@@ -6,6 +6,7 @@ import { signIn } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Zap } from 'lucide-react';
+import { GoogleSignInButton } from '@/components/auth/GoogleSignInButton';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -101,6 +102,14 @@ export default function LoginPage() {
               {loading ? 'Ingresando...' : 'Entrar'}
             </button>
           </form>
+
+            <div className="my-6 flex items-center gap-3">
+          <div className="h-px flex-1 bg-[var(--color-border)]" />
+          <span className="text-xs text-[var(--color-text-muted)]">o</span>
+          <div className="h-px flex-1 bg-[var(--color-border)]" />
+        </div>
+
+        <GoogleSignInButton />
 
           <p className="mt-6 text-center text-sm text-[var(--color-text-muted)]">
             ¿No tienes cuenta?{' '}
