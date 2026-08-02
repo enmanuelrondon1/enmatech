@@ -1,34 +1,41 @@
 // src/components/shop/AddToCartPanel.tsx
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { Minus, Plus, ShoppingCart, Heart, Check } from 'lucide-react';
-import { useCart } from '@/context/CartContext';
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { Minus, Plus, ShoppingCart, Check } from "lucide-react";
+import { useCart } from "@/context/CartContext";
+import { FavoriteButton } from './FavoriteButton';
 
-export function AddToCartPanel({ productId, stock }: { productId: string; stock: number }) {
+export function AddToCartPanel({
+  productId,
+  stock,
+}: {
+  productId: string;
+  stock: number;
+}) {
   const router = useRouter();
   const { addItem } = useCart();
   const [quantity, setQuantity] = useState(1);
-  const [status, setStatus] = useState<'idle' | 'loading' | 'success'>('idle');
+  const [status, setStatus] = useState<"idle" | "loading" | "success">("idle");
 
   const decrease = () => setQuantity((q) => Math.max(1, q - 1));
   const increase = () => setQuantity((q) => Math.min(stock, q + 1));
 
   const handleAddToCart = async () => {
-    setStatus('loading');
+    setStatus("loading");
     const result = await addItem(productId, quantity);
 
     if (result.needsLogin) {
-      router.push('/login');
+      router.push("/login");
       return;
     }
 
     if (result.ok) {
-      setStatus('success');
-      setTimeout(() => setStatus('idle'), 2000);
+      setStatus("success");
+      setTimeout(() => setStatus("idle"), 2000);
     } else {
-      setStatus('idle');
+      setStatus("idle");
     }
   };
 
@@ -69,10 +76,10 @@ export function AddToCartPanel({ productId, stock }: { productId: string; stock:
 
       <button
         onClick={handleAddToCart}
-        disabled={status === 'loading'}
+        disabled={status === "loading"}
         className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-[var(--color-primary)] py-3 text-sm font-semibold text-white transition hover:bg-[var(--color-primary-dark)] disabled:opacity-60"
       >
-        {status === 'success' ? (
+        {status === "success" ? (
           <>
             <Check className="h-4 w-4" />
             Agregado
@@ -80,17 +87,12 @@ export function AddToCartPanel({ productId, stock }: { productId: string; stock:
         ) : (
           <>
             <ShoppingCart className="h-4 w-4" />
-            {status === 'loading' ? 'Agregando...' : 'Agregar al carrito'}
+            {status === "loading" ? "Agregando..." : "Agregar al carrito"}
           </>
         )}
       </button>
 
-      <button
-        aria-label="Agregar a favoritos"
-        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[var(--color-border)] text-[var(--color-text)] transition hover:border-[var(--color-accent-sale)] hover:text-[var(--color-accent-sale)]"
-      >
-        <Heart className="h-4 w-4" />
-      </button>
+      <FavoriteButton productId={productId} />
     </div>
   );
 }

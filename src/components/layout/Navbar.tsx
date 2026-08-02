@@ -6,6 +6,7 @@ import { useSession, signOut } from "next-auth/react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { useState, useEffect, useRef } from "react";
 import { useCart } from "@/context/CartContext";
+import { useFavorites } from "@/context/FavoritesContext";
 import {
   ShoppingCart,
   Heart,
@@ -38,6 +39,7 @@ export function Navbar() {
   const isAdmin = session?.user?.role === "ADMIN";
 
   const { itemCount } = useCart();
+  const { favorites } = useFavorites();
 
   useEffect(() => {
     const timeout = setTimeout(() => {
@@ -143,9 +145,14 @@ export function Navbar() {
           <Link
             href="/favoritos"
             aria-label="Favoritos"
-            className="hidden text-[var(--color-text-muted)] transition-colors hover:text-[var(--color-primary)] sm:block"
+            className="relative hidden text-[var(--color-text-muted)] transition-colors hover:text-[var(--color-primary)] sm:block"
           >
             <Heart className="h-5 w-5" />
+            {favorites.length > 0 && (
+              <span className="absolute -right-2 -top-2 flex h-4 w-4 items-center justify-center rounded-full bg-[var(--color-accent-sale)] text-[10px] font-bold text-white">
+                {favorites.length > 9 ? "9+" : favorites.length}
+              </span>
+            )}
           </Link>
 
           <Link

@@ -1,8 +1,9 @@
 // src/components/shop/ProductCard.tsx
 import Image from "next/image";
 import Link from "next/link";
-import { Heart, ShoppingCart } from "lucide-react";
+import { ShoppingCart } from "lucide-react";
 import type { ProductCardData } from "@/types/product";
+import { FavoriteButton } from "./FavoriteButton";
 
 export function ProductCard({ product }: { product: ProductCardData }) {
   const hasDiscount = !!product.salePrice;
@@ -15,12 +16,9 @@ export function ProductCard({ product }: { product: ProductCardData }) {
         </span>
       )}
 
-      <button
-        aria-label="Agregar a favoritos"
-        className="absolute right-3 top-3 z-10 rounded-full bg-white p-1.5 opacity-0 shadow-sm transition group-hover:opacity-100"
-      >
-        <Heart className="h-4 w-4 text-[var(--color-text)]" />
-      </button>
+      <div className="absolute right-3 top-3 z-10 opacity-0 transition group-hover:opacity-100">
+        <FavoriteButton productId={product.id} size="small" />
+      </div>
 
       <Link href={`/productos/${product.slug}`}>
         <div className="relative mb-3 aspect-square w-full overflow-hidden rounded-lg bg-[var(--color-product-bg)]">
